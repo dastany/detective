@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Маяк-24: пропавший макет — конституционный детектив</title>
+<style>
+:root{
+  --bg-deep:#071226;
+  --bg:#0e1f3d;
+  --panel:#132a4f;
+  --panel-2:#173463;
+  --gold:#e8c86a;
+  --gold-2:#f3dda0;
+  --text:#eaf0fb;
+  --muted:#a3b3d0;
+  --line:rgba(232,200,106,.22);
+  --ok:#6fd18f;
+  --ok-soft:rgba(111,209,143,.12);
+  --bad:#e88a8a;
+  --bad-soft:rgba(232,138,138,.12);
+  --warn:#e8b06a;
+  --warn-soft:rgba(232,176,106,.12);
+  --radius:16px;
+  --shadow:0 12px 34px rgba(0,0,0,.4);
+}
+*{box-sizing:border-box}
+html{font-size:17px}
+@media(min-width:1280px){html{font-size:19px}}
+@media(min-width:1600px){html{font-size:21px}}
+
+body{
+  margin:0;min-height:100vh;
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  color:var(--text);line-height:1.6;
+  background:
+    radial-gradient(1200px 620px at 85% -12%, rgba(232,200,106,.13), transparent 62%),
+    radial-gradient(900px 520px at 4% 112%, rgba(232,200,106,.06), transparent 60%),
+    linear-gradient(180deg,#071226 0%,#0e1f3d 50%,#071226 100%);
+  background-attachment:fixed;
+  -webkit-font-smoothing:antialiased;
+}
+.app{max-width:1180px;margin:0 auto;padding:22px 26px 40px;min-height:100vh;display:flex;flex-direction:column}
+
+.topbar{
+  display:flex;align-items:center;justify-content:space-between;
+  gap:26px;padding-bottom:18px;border-bottom:1px solid var(--line);
+  margin-bottom:26px;flex-wrap:wrap;
+}
+.brand{display:flex;align-items:center;gap:16px}
+.logo-lighthouse{width:42px;height:70px;color:var(--gold);filter:drop-shadow(0 0 12px rgba(232,200,106,.35));flex:0 0 auto}
+.brand h1{margin:0;font-size:1.32rem;letter-spacing:.01em;color:var(--gold-2)}
+.brand .subtitle{margin:2px 0 0;color:var(--muted);font-size:.82rem;letter-spacing:.04em;text-transform:uppercase}
+
+.progress-wrap{flex:0 1 360px;min-width:240px}
+.progress-label{font-size:.78rem;color:var(--gold);letter-spacing:.1em;text-transform:uppercase;margin-bottom:7px;font-weight:700}
+.progress-track{height:10px;border-radius:999px;background:rgba(255,255,255,.07);overflow:hidden;border:1px solid var(--line)}
+.progress-fill{height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,#b9922f,#e8c86a,#f3dda0);transition:width .35s ease}
+
+main{flex:1;display:flex;flex-direction:column}
+.screen{animation:screenIn .3s ease both}
+@keyframes screenIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+.screen-start{display:flex;justify-content:center;padding-top:8px}
+.hero{max-width:780px;width:100%;display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px}
+.hero-lighthouse{width:130px;height:210px;color:var(--gold);filter:drop-shadow(0 0 28px rgba(232,200,106,.4));animation:beacon 5s ease-in-out infinite}
+@keyframes beacon{0%,100%{filter:drop-shadow(0 0 24px rgba(232,200,106,.32))}50%{filter:drop-shadow(0 0 44px rgba(232,200,106,.6))}}
+.hero-title{margin:0;font-size:2rem;color:var(--gold-2);letter-spacing:.02em}
+.hero-sub{margin:0;color:var(--gold);font-size:.95rem;letter-spacing:.14em;text-transform:uppercase;font-weight:700}
+.hero-text{margin:8px 0;font-size:1.08rem;color:var(--text);max-width:660px}
+.rules{display:flex;flex-direction:column;gap:10px;width:100%;max-width:600px;margin:10px 0 8px;text-align:left}
+.rule{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:13px 18px;font-size:.98rem}
+
+.btn{
+  font-family:inherit;font-size:1rem;font-weight:700;border-radius:12px;
+  padding:12px 24px;cursor:pointer;border:1px solid transparent;
+  transition:transform .12s ease, filter .15s ease, background .15s ease, border-color .15s ease, color .15s ease;
+}
+.btn:active:not(:disabled){transform:translateY(1px)}
+.btn:disabled{opacity:.42;cursor:not-allowed}
+.btn-lg{font-size:1.12rem;padding:16px 36px}
+.btn-gold{background:linear-gradient(180deg,#f3dda0,#e8c86a);color:#2a2008;box-shadow:0 8px 22px rgba(232,200,106,.22)}
+.btn-gold:hover:not(:disabled){filter:brightness(1.05)}
+.btn-outline{background:transparent;color:var(--gold);border-color:var(--gold)}
+.btn-outline:hover:not(:disabled){background:rgba(232,200,106,.1)}
+
+.scene-head{margin-bottom:6px}
+.scene-num{
+  display:inline-block;font-size:.76rem;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--gold);background:rgba(232,200,106,.1);border:1px solid var(--line);
+  padding:4px 13px;border-radius:999px;margin-bottom:12px;font-weight:700;
+}
+.scene-title{margin:0;font-size:1.62rem;color:var(--gold-2)}
+.scene-text{
+  font-size:1.13rem;margin:16px 0 24px;padding:16px 22px;
+  background:var(--panel);border-left:4px solid var(--gold);
+  border-radius:0 14px 14px 0;max-width:920px;
+}
+.scene-question{font-size:1.22rem;font-weight:800;color:var(--gold);margin:0 0 16px}
+
+.options{display:flex;flex-direction:column;gap:12px;max-width:920px}
+.option{
+  display:flex;align-items:center;gap:16px;width:100%;text-align:left;
+  background:var(--panel);border:1px solid var(--line);color:var(--text);
+  padding:16px 20px;border-radius:14px;font-size:1.05rem;font-family:inherit;
+  cursor:pointer;transition:.15s;
+}
+.option:hover:not(:disabled){border-color:var(--gold);background:var(--panel-2)}
+.option:disabled{cursor:default;opacity:.85}
+.option.correct{border-color:var(--ok);background:var(--ok-soft);opacity:1}
+.option.wrong{border-color:var(--bad);background:var(--bad-soft);opacity:1}
+.opt-letter{
+  flex:0 0 42px;height:42px;display:grid;place-items:center;border-radius:50%;
+  background:rgba(232,200,106,.13);color:var(--gold);font-weight:800;font-size:1rem;transition:.15s;
+}
+.option.correct .opt-letter{background:var(--ok);color:#08200f}
+.option.wrong .opt-letter{background:var(--bad);color:#2a0a0a}
+
+.feedback{margin-top:24px;padding:20px 24px;border-radius:16px;max-width:920px;animation:screenIn .3s ease both}
+.feedback-ok{background:linear-gradient(180deg,rgba(111,209,143,.10),rgba(111,209,143,.03));border:1px solid rgba(111,209,143,.35)}
+.feedback-warn{background:linear-gradient(180deg,rgba(232,176,106,.10),rgba(232,176,106,.03));border:1px solid rgba(232,176,106,.35)}
+.fb-title{font-size:1.12rem;font-weight:800;margin-bottom:10px}
+.feedback-ok .fb-title{color:var(--ok)}
+.feedback-warn .fb-title{color:var(--warn)}
+.fb-text{font-size:1.03rem;margin:0 0 18px}
+
+.article-card{
+  background:rgba(232,200,106,.07);border:1px solid var(--line);
+  border-left:4px solid var(--gold);border-radius:0 14px 14px 0;
+  padding:14px 20px;margin-bottom:20px;
+}
+.article-num{font-size:.76rem;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);font-weight:800}
+.article-title{font-size:1rem;font-weight:700;color:var(--gold-2);margin:5px 0 7px}
+.article-text{margin:0;font-size:.98rem;color:var(--text)}
+
+/* Блок показаний свидетелей */
+.witness-block{
+  background:rgba(255,255,255,.04);border:1px solid var(--line);
+  border-radius:12px;padding:16px 20px;margin:4px 0 20px;
+}
+.witness-title{color:var(--gold-2);font-weight:800;margin-bottom:12px;font-size:1rem;letter-spacing:.02em}
+.witness-item{padding:9px 0;border-bottom:1px dashed rgba(255,255,255,.1);font-size:.98rem}
+.witness-item:last-of-type{border-bottom:none}
+.witness-item b{color:var(--gold)}
+.witness-note{
+  margin-top:14px;padding:12px 16px;background:rgba(232,200,106,.08);
+  border-left:3px solid var(--gold);border-radius:0 8px 8px 0;
+  font-size:.96rem;color:var(--gold-2);
+}
+
+.consultant{
+  display:flex;gap:16px;align-items:flex-start;
+  background:rgba(232,200,106,.06);border:1px dashed var(--gold);
+  border-radius:14px;padding:14px 20px;margin-top:22px;max-width:920px;
+}
+.consultant-icon{font-size:1.9rem;line-height:1;flex:0 0 auto}
+.consultant-title{font-weight:800;color:var(--gold-2);font-size:.98rem;margin-bottom:4px}
+.consultant-text{margin:0;font-size:.93rem;color:var(--muted)}
+
+.court-list{display:flex;flex-direction:column;gap:12px;max-width:1000px;margin-bottom:22px}
+.court-item{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 20px;display:flex;flex-direction:column;gap:12px;transition:.15s}
+.court-item.checked{border-color:rgba(232,200,106,.42)}
+.court-item-text{font-size:1.06rem;font-weight:700}
+.court-buttons{display:flex;gap:10px;flex-wrap:wrap}
+.btn-toggle{
+  padding:9px 22px;font-size:.95rem;background:transparent;color:var(--muted);
+  border:1px solid var(--line);border-radius:10px;font-family:inherit;font-weight:700;
+  cursor:pointer;transition:.15s;
+}
+.btn-toggle:hover:not(:disabled){border-color:var(--gold);color:var(--gold)}
+.btn-toggle:disabled{cursor:default;opacity:.9}
+.btn-toggle.sel-ok{background:var(--ok-soft);border-color:var(--ok);color:var(--ok)}
+.btn-toggle.sel-bad{background:var(--bad-soft);border-color:var(--bad);color:var(--bad)}
+.court-result{font-size:.96rem;padding:11px 15px;border-radius:10px;border:1px solid}
+.court-result.ok{background:var(--ok-soft);border-color:rgba(111,209,143,.35);color:#bdf0cf}
+.court-result.bad{background:var(--bad-soft);border-color:rgba(232,138,138,.35);color:#f3c2c2}
+.court-reason{margin-top:7px;color:var(--muted);font-size:.91rem;font-weight:400}
+.court-actions{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.court-hint{color:var(--muted);font-size:.92rem}
+
+.screen-verdict{display:flex;justify-content:center;padding-top:10px}
+.verdict-card{
+  max-width:780px;width:100%;
+  background:linear-gradient(180deg,rgba(232,200,106,.09),rgba(232,200,106,.02));
+  border:1px solid var(--line);border-radius:20px;padding:38px 36px;text-align:center;box-shadow:var(--shadow);
+}
+.verdict-icon{font-size:3rem;line-height:1;margin-bottom:12px}
+.verdict-card h2{margin:0 0 20px;font-size:1.75rem;color:var(--gold-2)}
+.verdict-line{font-size:1.18rem;margin:8px 0;font-weight:700}
+.verdict-note{margin:20px 0 28px;color:var(--muted);font-size:.99rem;text-align:left;line-height:1.65}
+
+.codex-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin:20px 0 26px}
+.codex-card{background:var(--panel);border:1px solid var(--line);border-top:3px solid var(--gold);border-radius:16px;padding:18px 22px}
+.codex-num{font-size:.76rem;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);font-weight:800;margin-bottom:7px}
+.codex-title{font-size:1.03rem;font-weight:700;color:var(--gold-2);margin-bottom:9px}
+.codex-text{margin:0;font-size:.96rem;color:var(--text)}
+.codex-actions{display:flex;gap:14px;flex-wrap:wrap}
+
+.footer{margin-top:34px;padding-top:18px;border-top:1px solid var(--line);color:var(--muted);font-size:.84rem;text-align:center}
+
+@media print{
+  body{background:#fff !important;color:#000 !important}
+  .topbar, .footer, .codex-actions{display:none !important}
+  .scene-num{color:#000 !important;background:none !important;border:1px solid #555 !important}
+  .scene-title{color:#000 !important}
+  .scene-text{color:#000 !important;background:#fff !important}
+  .codex-grid{display:block}
+  .codex-card{background:#fff !important;border:1px solid #333 !important;color:#000 !important;margin-bottom:14px;page-break-inside:avoid;box-shadow:none}
+  .codex-num, .codex-title, .codex-text{color:#000 !important}
+}
+
+@media (max-width:640px){
+  .app{padding:16px 14px 28px}
+  .brand h1{font-size:1.12rem}
+  .hero-title{font-size:1.5rem}
+  .btn-lg{padding:14px 24px;font-size:1rem}
+  .scene-title{font-size:1.3rem}
+  .option{padding:14px 16px;font-size:.98rem}
+}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <svg class="logo-lighthouse" viewBox="0 0 60 100" aria-hidden="true">
+        <g fill="currentColor">
+          <path d="M28 31 L1 19 L1 26 L28 36 Z" opacity="0.45"/>
+          <path d="M32 31 L59 19 L59 26 L32 36 Z" opacity="0.45"/>
+          <path d="M22 32 L38 32 L44 88 L16 88 Z"/>
+          <rect x="21" y="23" width="18" height="9" rx="2"/>
+          <path d="M17 23 L30 10 L43 23 Z"/>
+          <rect x="9" y="88" width="42" height="6" rx="2"/>
+        </g>
+      </svg>
+      <div>
+        <h1>Маяк-24: пропавший макет</h1>
+        <p class="subtitle">Конституционный детектив · 7 класс</p>
+      </div>
+    </div>
+    <div class="progress-wrap">
+      <div class="progress-label" id="progressLabel">Подготовка</div>
+      <div class="progress-track"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+    </div>
+  </header>
+
+  <main id="main"></main>
+
+  <footer class="footer">
+    Персонажи вымышлены, совпадения случайны. Решения принимает класс голосованием; кнопки нажимает взрослый-фасилитатор.
+  </footer>
+</div>
+
+<script>
+(function(){
+  'use strict';
+
+  /* ================= ДАННЫЕ ================= */
+
+  const SCENES = [
+    {
+      title: 'Пустой пьедестал',
+      parts: [
+        {
+          text: 'Макет маяка исчез из кабинета перед выставкой. С чего начнём?',
+          question: 'Что делаем?',
+          options: [
+            {
+              text: 'Обыскать рюкзаки и вещи одноклассников.',
+              correct: false,
+              wrongExplain: 'Так нельзя. Рюкзак и телефон — личные вещи. Обыскивать их без согласия и без основания — значит нарушать частную жизнь.'
+            },
+            {
+              text: 'Прочитать чужие сообщения в телефоне.',
+              correct: false,
+              wrongExplain: 'Так нельзя. Переписка — личная тайна. Читать её «ради дела» без согласия нельзя.'
+            },
+            {
+              text: 'Осмотреть место и опросить свидетелей с разрешения взрослого.',
+              correct: true,
+              explain: 'Это законно: осмотр места и разговор со свидетелями с разрешения взрослого не нарушают частную жизнь. С этого и начинают настоящие детективы.',
+              article: {
+                num: 'Статья 23 Конституции РФ',
+                title: 'Неприкосновенность частной жизни',
+                text: 'Каждый имеет право на неприкосновенность частной жизни, личную и семейную тайну, защиту своей чести и доброго имени.'
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      title: 'Допрос свидетелей',
+      parts: [
+        {
+          text: 'Мы решили опросить свидетелей с разрешения взрослого. Как именно вести разговор?',
+          question: 'Что делаем?',
+          options: [
+            {
+              text: 'Требовать ответа на каждый вопрос, пока не скажут правду.',
+              correct: false,
+              wrongExplain: 'Давление и требования — это унижающее обращение. Человек имеет право не отвечать на неудобные вопросы и не обязан доказывать свою невиновность.'
+            },
+            {
+              text: 'Спрашивать уважительно, объяснить, что можно не отвечать на неудобные вопросы, не давить и не унижать.',
+              correct: true,
+              explain: 'Так и поступили. Каждый свидетель рассказал, где он был. Мы не давили и не требовали признаний — и получили важные сведения.',
+              article: {
+                num: 'Статья 21 Конституции РФ',
+                title: 'Достоинство личности',
+                text: 'Достоинство личности охраняется государством. Никто не должен подвергаться унижающему человеческое достоинство обращению.'
+              },
+              witness: {
+                title: 'Что рассказали свидетели',
+                items: [
+                  { who: 'Полина', text: 'готовила актовый зал до 17:00, вернулась в 18:00 — макета уже нет.' },
+                  { who: 'Артём', text: 'фотографировал для газеты до 18:20, потом ушёл домой.' },
+                  { who: 'Кирилл', text: 'помогал с табличками до 17:30, потом пошёл домой. В библиотеку не заходил.' },
+                  { who: 'Нина Павловна (библиотекарь)', text: 'была в библиотеке. Около 18:00 Кирилл заходил за ключом от мастерской.' }
+                ],
+                note: 'Мы заметили расхождение: Кирилл говорит, что в библиотеку не заходил, а Нина Павловна говорит, что заходил. Это ещё не приговор, но повод присмотреться. Продолжаем собирать факты.'
+              }
+            },
+            {
+              text: 'Начать с того, кто кажется самым подозрительным, и требовать признания.',
+              correct: false,
+              wrongExplain: 'Заранее выбирать «подозрительного» — несправедливо. Требовать признания — значит давить и унижать. Так нельзя.'
+            }
+          ]
+        }
+      ]
+    },
+    {
+      title: 'Хронология',
+      parts: [
+        {
+          text: 'У нас есть фото выставки, журнал ключей и обрывок чата. В чате кто-то написал: «Это точно Кирилл, я видел, как он шёл к библиотеке». Как поступить с этим чатом?',
+          question: 'Что делаем?',
+          options: [
+            {
+              text: 'Прочитать весь чужой чат целиком.',
+              correct: false,
+              wrongExplain: 'Так нельзя: переписка принадлежит её участникам. Читать её целиком без согласия — значит нарушать личную тайну.'
+            },
+            {
+              text: 'Попросить автора показать нужный фрагмент с его согласия.',
+              correct: true,
+              explain: 'Так поступают уважительно: человек сам решает, что показать. Это защищает его достоинство. Кстати, сообщение в чате — это чьё-то мнение, а не доказательство. Проверять всё равно придётся по фактам.',
+              article: {
+                num: 'Статья 21 Конституции РФ',
+                title: 'Достоинство личности',
+                text: 'Достоинство личности охраняется государством. Никто не должен подвергаться унижающему человеческое достоинство обращению.'
+              }
+            },
+            {
+              text: 'Скопировать чат и выложить в классный чат.',
+              correct: false,
+              wrongExplain: 'Так нельзя: публиковать чужую переписку без согласия — это унижение и вмешательство в частную жизнь.'
+            }
+          ]
+        }
+      ]
+    },
+    {
+      title: 'Три карточки',
+      parts: [
+        {
+          text: 'У Полины, Артёма и Кирилла есть мотивы и алиби. Можно ли уже назвать виновного?',
+          question: 'Что делаем?',
+          options: [
+            {
+              text: 'Да, Кирилл вёл себя подозрительно.',
+              correct: false,
+              wrongExplain: 'Подозрительное поведение — не доказательство. Человек может нервничать по разным причинам, и это не делает его виновным.'
+            },
+            {
+              text: 'Нет, доказательств недостаточно.',
+              correct: true,
+              explain: 'Верно. Подозрение — не доказательство. Мы продолжаем собирать проверенные факты, а не выбираем виновного по ощущению. Нужно ещё проверить библиотечную мастерскую — туда ведёт расхождение в показаниях.',
+              article: {
+                num: 'Статья 49 Конституции РФ',
+                title: 'Презумпция невиновности',
+                text: 'Каждый обвиняемый в совершении преступления считается невиновным, пока его виновность не будет доказана в предусмотренном законом порядке.'
+              }
+            },
+            {
+              text: 'Да, кто первый испугался, тот и виноват.',
+              correct: false,
+              wrongExplain: 'Это несправедливо и незаконно. Испуг — не доказательство вины, и нельзя обвинять человека по внешним признакам.'
+            }
+          ],
+          consultant: true
+        }
+      ]
+    },
+    {
+      title: 'Библиотечная мастерская',
+      parts: [
+        {
+          text: 'В мастерской нашли коробку. Что делаем?',
+          question: 'Что делаем?',
+          options: [
+            {
+              text: 'Вскрыть коробку самим, пока никто не видит.',
+              correct: false,
+              wrongExplain: 'Так нельзя: коробка — чужая вещь. Вскрывать её без разрешения — значит нарушать право собственности.'
+            },
+            {
+              text: 'Унести коробку в класс.',
+              correct: false,
+              wrongExplain: 'Так нельзя: брать чужое без разрешения нельзя, даже с добрыми намерениями.'
+            },
+            {
+              text: 'Позвать библиотекаря и открыть вместе с его разрешения.',
+              correct: true,
+              explain: 'Правильно: разрешение владельца или хранителя делает осмотр законным. Так мы уважаем и вещи, и человека.',
+              article: {
+                num: 'Статья 35 Конституции РФ',
+                title: 'Право частной собственности',
+                text: 'Право частной собственности охраняется законом. Никто не может быть лишён своего имущества иначе как по решению суда.'
+              }
+            }
+          ]
+        },
+        {
+          text: 'В коробке макет с отклеенным фонарём. Кирилл признаётся, что взял макет без разрешения, испугался и хотел тихо починить. Как поступить совету штаба?',
+          question: 'Что делаем?',
+          options: [
+            {
+              text: 'Выложить имя Кирилла в классный чат.',
+              correct: false,
+              wrongExplain: 'Так нельзя: публичное обвинение без доказательств и без согласия унижает человека и нарушает его право на защиту чести.'
+            },
+            {
+              text: 'Потребовать наказания.',
+              correct: false,
+              wrongExplain: 'Наказание не восстанавливает справедливость само по себе. Сначала важно вернуть макет и решить дело без публичного позора.'
+            },
+            {
+              text: 'Предложить вместе починить макет, сообщить взрослому, извиниться — по желанию, без публичного позора.',
+              correct: true,
+              explain: 'Правильное решение — восстановительное: макет возвращают, проблему решают вместе, а достоинство человека не страдает. Кирилл взял чужое — это неправильно, но не со злым умыслом.',
+              article: {
+                num: 'Статья 21 Конституции РФ',
+                title: 'Достоинство личности',
+                text: 'Достоинство личности охраняется государством. Ничто не может быть основанием для его умаления.'
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ];
+
+  const COURT_ITEMS = [
+    {
+      text: 'Брать чужой макет без разрешения',
+      allowed: false,
+      article: 'ст. 35',
+      reason: 'Чужое имущество нельзя брать без разрешения. Даже «на время» и даже «чтобы починить».'
+    },
+    {
+      text: 'Обвинять публично без доказательств',
+      allowed: false,
+      article: 'ст. 49',
+      reason: 'Пока вина не доказана, человек невиновен. Публичное обвинение без доказательств — несправедливо.'
+    },
+    {
+      text: 'Читать чужие чаты и рыться в рюкзаках',
+      allowed: false,
+      article: 'ст. 23, 21',
+      reason: 'Частная жизнь и личная тайна защищены законом. Это не «поиск правды», а нарушение прав.'
+    },
+    {
+      text: 'Предложить вместе починить и сообщить взрослому',
+      allowed: true,
+      article: 'ст. 35, 49',
+      reason: 'Так восстанавливают справедливость, не унижая человека: имущество возвращают, а решение принимают без публичного позора.'
+    }
+  ];
+
+  const CODEX = [
+    {
+      num: 'Статья 21',
+      title: 'Достоинство личности',
+      text: 'Достоинство личности охраняется государством. Никто не должен подвергаться унижающему человеческое достоинство обращению.'
+    },
+    {
+      num: 'Статья 23',
+      title: 'Неприкосновенность частной жизни',
+      text: 'Каждый имеет право на неприкосновенность частной жизни, личную и семейную тайну, защиту своей чести и доброго имени.'
+    },
+    {
+      num: 'Статья 35',
+      title: 'Право частной собственности',
+      text: 'Право частной собственности охраняется законом. Никто не может быть лишён своего имущества иначе как по решению суда.'
+    },
+    {
+      num: 'Статья 49',
+      title: 'Презумпция невиновности',
+      text: 'Каждый обвиняемый считается невиновным, пока его виновность не будет доказана в предусмотренном законом порядке.'
+    }
+  ];
+
+  /* ================= СОСТОЯНИЕ ================= */
+
+  const state = {
+    screen: 'start',
+    sceneIndex: 0,
+    partIndex: 0,
+    phase: 'question',
+    wrongIndex: null,
+    courtAnswers: {},
+    courtChecked: false
+  };
+
+  const $ = function(id){ return document.getElementById(id); };
+
+  /* ================= РЕНДЕР ================= */
+
+  function startHTML(){
+    return '' +
+      '<section class="screen screen-start">' +
+        '<div class="hero">' +
+          '<svg class="hero-lighthouse" viewBox="0 0 60 100" aria-hidden="true">' +
+            '<g fill="currentColor">' +
+              '<path d="M28 31 L0 17 L0 25 L28 37 Z" opacity="0.5"/>' +
+              '<path d="M32 31 L60 17 L60 25 L32 37 Z" opacity="0.5"/>' +
+              '<path d="M22 32 L38 32 L44 88 L16 88 Z"/>' +
+              '<rect x="21" y="23" width="18" height="9" rx="2"/>' +
+              '<path d="M17 23 L30 10 L43 23 Z"/>' +
+              '<rect x="9" y="88" width="42" height="6" rx="2"/>' +
+            '</g>' +
+          '</svg>' +
+          '<h2 class="hero-title">Маяк-24: пропавший макет</h2>' +
+          '<p class="hero-sub">Конституционный детектив</p>' +
+          '<p class="hero-text">Перед открытием выставки «Маяки России» из кабинета исчез главный экспонат — макет маяка с фонарём. Мы вместе разберёмся, как искать по закону, не нарушая права человека.</p>' +
+          '<div class="rules">' +
+            '<div class="rule">👥 Решение принимает класс — голосованием.</div>' +
+            '<div class="rule">🧑‍🏫 Кнопки нажимает взрослый-фасилитатор.</div>' +
+            '<div class="rule">⚖️ Ошибки не наказываются — мы разбираемся по закону.</div>' +
+          '</div>' +
+          '<button class="btn btn-gold btn-lg" data-action="start">Начать</button>' +
+        '</div>' +
+      '</section>';
+  }
+
+  function optionHTML(o, i){
+    var disabled = state.phase !== 'question';
+    var cls = 'option';
+    if (state.phase === 'correct' && o.correct) cls += ' correct';
+    if (state.phase === 'wrong' && state.wrongIndex === i) cls += ' wrong';
+    var letter = ['А', 'Б', 'В'][i] || '';
+    return '' +
+      '<button class="' + cls + '" data-action="option" data-index="' + i + '"' + (disabled ? ' disabled' : '') + '>' +
+        '<span class="opt-letter">' + letter + '</span>' +
+        '<span class="opt-text">' + o.text + '</span>' +
+      '</button>';
+  }
+
+  function consultantHTML(){
+    return '' +
+      '<div class="consultant">' +
+        '<div class="consultant-icon">🧑‍⚖️</div>' +
+        '<div>' +
+          '<div class="consultant-title">Консультант по закону — по желанию</div>' +
+          '<p class="consultant-text">Если кто-то хочет, он может держать чек-лист «законно / незаконно» и помогать классу. Это не обязанность и не публичное выступление — можно просто держать листок у себя.</p>' +
+        '</div>' +
+      '</div>';
+  }
+
+  function witnessHTML(w){
+    if (!w) return '';
+    var items = w.items.map(function(it){
+      return '<div class="witness-item"><b>' + it.who + ':</b> ' + it.text + '</div>';
+    }).join('');
+    return '' +
+      '<div class="witness-block">' +
+        '<div class="witness-title">' + w.title + '</div>' +
+        items +
+        '<div class="witness-note">' + w.note + '</div>' +
+      '</div>';
+  }
+
+  function isLastPart(){
+    return state.sceneIndex === SCENES.length - 1 &&
+           state.partIndex === SCENES[state.sceneIndex].parts.length - 1;
+  }
+
+  function feedbackHTML(part){
+    if (state.phase === 'question') return '';
+
+    if (state.phase === 'correct'){
+      var co = part.options.filter(function(o){ return o.correct; })[0];
+      var nextLabel = isLastPart() ? 'Дальше — в зал правосудия' : 'Дальше';
+      return '' +
+        '<div class="feedback feedback-ok">' +
+          '<div class="fb-title">✅ Законно и правильно</div>' +
+          '<p class="fb-text">' + co.explain + '</p>' +
+          witnessHTML(co.witness) +
+          '<div class="article-card">' +
+            '<div class="article-num">' + co.article.num + '</div>' +
+            '<div class="article-title">' + co.article.title + '</div>' +
+            '<p class="article-text">' + co.article.text + '</p>' +
+          '</div>' +
+          '<button class="btn btn-gold btn-lg" data-action="next">' + nextLabel + '</button>' +
+        '</div>';
+    }
+
+    var wo = part.options[state.wrongIndex];
+    return '' +
+      '<div class="feedback feedback-warn">' +
+        '<div class="fb-title">⚠️ Так нельзя</div>' +
+        '<p class="fb-text">' + wo.wrongExplain + '</p>' +
+        '<button class="btn btn-outline btn-lg" data-action="retry">Вернуться и выбрать снова</button>' +
+      '</div>';
+  }
+
+  function sceneHTML(){
+    var scene = SCENES[state.sceneIndex];
+    var part = scene.parts[state.partIndex];
+    var n = state.sceneIndex + 1;
+    var stepLabel = scene.parts.length > 1
+      ? ' · шаг ' + (state.partIndex + 1) + ' из ' + scene.parts.length
+      : '';
+    return '' +
+      '<section class="screen screen-scene">' +
+        '<div class="scene-head">' +
+          '<div class="scene-num">Сцена ' + n + ' из 5' + stepLabel + '</div>' +
+          '<h2 class="scene-title">' + scene.title + '</h2>' +
+        '</div>' +
+        '<p class="scene-text">' + part.text + '</p>' +
+        '<p class="scene-question">' + (part.question || 'Что делаем?') + '</p>' +
+        '<div class="options">' + part.options.map(optionHTML).join('') + '</div>' +
+        feedbackHTML(part) +
+        (part.consultant ? consultantHTML() : '') +
+      '</section>';
+  }
+
+  function courtItemHTML(it, i){
+    var checked = state.courtChecked;
+    var ans = state.courtAnswers[i];
+    var status = '';
+    if (checked){
+      var ok = ans === it.allowed;
+      status = '' +
+        '<div class="court-result ' + (ok ? 'ok' : 'bad') + '">' +
+          (ok ? '✅ Верно' : '❌ Неверно') +
+          ' — правильно: <b>' + (it.allowed ? 'допустимо' : 'недопустимо') + '</b> (' + it.article + ').' +
+          '<div class="court-reason">' + it.reason + '</div>' +
+        '</div>';
+    }
+    return '' +
+      '<div class="court-item' + (checked ? ' checked' : '') + '">' +
+        '<div class="court-item-text">' + it.text + '</div>' +
+        '<div class="court-buttons">' +
+          '<button class="btn-toggle' + (ans === true ? ' sel-ok' : '') + '" data-action="court-set" data-index="' + i + '" data-value="true"' + (checked ? ' disabled' : '') + '>Допустимо</button>' +
+          '<button class="btn-toggle' + (ans === false ? ' sel-bad' : '') + '" data-action="court-set" data-index="' + i + '" data-value="false"' + (checked ? ' disabled' : '') + '>Недопустимо</button>' +
+        '</div>' +
+        status +
+      '</div>';
+  }
+
+  function courtHTML(){
+    var checked = state.courtChecked;
+    var allSet = Object.keys(state.courtAnswers).length === COURT_ITEMS.length;
+    var actions = checked
+      ? '<button class="btn btn-gold btn-lg" data-action="court-next">Дальше — к вердикту</button>'
+      : '<div class="court-actions">' +
+          '<button class="btn btn-gold btn-lg" data-action="court-check"' + (allSet ? '' : ' disabled') + '>Проверить</button>' +
+          '<span class="court-hint">' + (allSet ? '' : 'Отметьте все четыре действия.') + '</span>' +
+        '</div>';
+
+    return '' +
+      '<section class="screen screen-court">' +
+        '<div class="scene-head">' +
+          '<div class="scene-num">Зал правосудия</div>' +
+          '<h2 class="scene-title">Мини-суд: что допустимо?</h2>' +
+        '</div>' +
+        '<p class="scene-text">Класс вместе с фасилитатором отмечает каждое действие: допустимо или недопустимо.</p>' +
+        '<div class="court-list">' + COURT_ITEMS.map(courtItemHTML).join('') + '</div>' +
+        actions +
+      '</section>';
+  }
+
+  function verdictHTML(){
+    return '' +
+      '<section class="screen screen-verdict">' +
+        '<div class="verdict-card">' +
+          '<div class="verdict-icon">⚖️</div>' +
+          '<h2>Вердикт</h2>' +
+          '<p class="verdict-line">Решение законно и этично.</p>' +
+          '<p class="verdict-line">Права восстановлены.</p>' +
+          '<p class="verdict-line">Достоинство не нарушено.</p>' +
+          '<p class="verdict-line">Наказание не назначается.</p>' +
+          '<p class="verdict-note">Кирилл взял макет без разрешения — это неправильно. Но он сделал это не со злым умыслом: случайно задел фонарь, испугался и хотел тихо починить. Макет вернули, фонарь починили вместе. Кирилл извинился — по желанию. История осталась внутри штаба, без публичного позора. Справедливость восстановлена, а достоинство каждого — сохранено.</p>' +
+          '<button class="btn btn-gold btn-lg" data-action="verdict-next">Кодекс детектива</button>' +
+        '</div>' +
+      '</section>';
+  }
+
+  function codexHTML(){
+    var cards = CODEX.map(function(a){
+      return '' +
+        '<div class="codex-card">' +
+          '<div class="codex-num">' + a.num + '</div>' +
+          '<div class="codex-title">' + a.title + '</div>' +
+          '<p class="codex-text">' + a.text + '</p>' +
+        '</div>';
+    }).join('');
+
+    return '' +
+      '<section class="screen screen-codex">' +
+        '<div class="scene-head">' +
+          '<div class="scene-num">Финал</div>' +
+          '<h2 class="scene-title">Кодекс детектива</h2>' +
+        '</div>' +
+        '<p class="scene-text">Четыре статьи, которые помогли нам разобраться по закону.</p>' +
+        '<div class="codex-grid">' + cards + '</div>' +
+        '<div class="codex-actions">' +
+          '<button class="btn btn-gold btn-lg" data-action="print">🖨 Распечатать памятку</button>' +
+          '<button class="btn btn-outline btn-lg" data-action="restart">Заново</button>' +
+        '</div>' +
+      '</section>';
+  }
+
+  /* ================= ПРОГРЕСС ================= */
+
+  function updateProgress(){
+    var label = $('progressLabel');
+    var fill = $('progressFill');
+    var text = 'Подготовка';
+    var pct = 0;
+
+    if (state.screen === 'scene'){
+      var n = state.sceneIndex + 1;
+      text = 'Сцена ' + n + ' из 5';
+      var scene = SCENES[state.sceneIndex];
+      if (scene.parts.length > 1){
+        text += ' · шаг ' + (state.partIndex + 1) + '/' + scene.parts.length;
+      }
+      pct = state.phase === 'correct' ? (n / 5) * 100 : ((n - 1) / 5) * 100 + 4;
+      if (pct > 96) pct = 96;
+    } else if (state.screen === 'court'){
+      text = 'Зал правосудия';
+      pct = state.courtChecked ? 100 : 92;
+    } else if (state.screen === 'verdict'){
+      text = 'Вердикт';
+      pct = 100;
+    } else if (state.screen === 'codex'){
+      text = 'Кодекс детектива';
+      pct = 100;
+    }
+
+    label.textContent = text;
+    fill.style.width = pct + '%';
+  }
+
+  /* ================= ГЛАВНЫЙ РЕНДЕР ================= */
+
+  function render(){
+    updateProgress();
+    var main = $('main');
+
+    if (state.screen === 'start') main.innerHTML = startHTML();
+    else if (state.screen === 'scene') main.innerHTML = sceneHTML();
+    else if (state.screen === 'court') main.innerHTML = courtHTML();
+    else if (state.screen === 'verdict') main.innerHTML = verdictHTML();
+    else if (state.screen === 'codex') main.innerHTML = codexHTML();
+
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  /* ================= ЛОГИКА ================= */
+
+  function handleOption(idx){
+    var scene = SCENES[state.sceneIndex];
+    var part = scene.parts[state.partIndex];
+    var opt = part.options[idx];
+    if (!opt) return;
+    if (opt.correct){
+      state.phase = 'correct';
+      state.wrongIndex = null;
+    } else {
+      state.phase = 'wrong';
+      state.wrongIndex = idx;
+    }
+    render();
+  }
+
+  function nextStep(){
+    var scene = SCENES[state.sceneIndex];
+    if (state.partIndex < scene.parts.length - 1){
+      state.partIndex++;
+      state.phase = 'question';
+      state.wrongIndex = null;
+      render();
+    } else if (state.sceneIndex < SCENES.length - 1){
+      state.sceneIndex++;
+      state.partIndex = 0;
+      state.phase = 'question';
+      state.wrongIndex = null;
+      render();
+    } else {
+      state.screen = 'court';
+      state.phase = 'question';
+      state.wrongIndex = null;
+      render();
+    }
+  }
+
+  function restart(){
+    state.screen = 'start';
+    state.sceneIndex = 0;
+    state.partIndex = 0;
+    state.phase = 'question';
+    state.wrongIndex = null;
+    state.courtAnswers = {};
+    state.courtChecked = false;
+    render();
+  }
+
+  /* ================= КЛИКИ ================= */
+
+  document.addEventListener('click', function(e){
+    var el = e.target.closest('[data-action]');
+    if (!el || el.disabled) return;
+    var action = el.dataset.action;
+
+    if (action === 'start'){
+      state.screen = 'scene';
+      state.sceneIndex = 0;
+      state.partIndex = 0;
+      state.phase = 'question';
+      render();
+    } else if (action === 'option'){
+      handleOption(Number(el.dataset.index));
+    } else if (action === 'next'){
+      nextStep();
+    } else if (action === 'retry'){
+      state.phase = 'question';
+      state.wrongIndex = null;
+      render();
+    } else if (action === 'court-set'){
+      state.courtAnswers[Number(el.dataset.index)] = (el.dataset.value === 'true');
+      render();
+    } else if (action === 'court-check'){
+      state.courtChecked = true;
+      render();
+    } else if (action === 'court-next'){
+      state.screen = 'verdict';
+      render();
+    } else if (action === 'verdict-next'){
+      state.screen = 'codex';
+      render();
+    } else if (action === 'print'){
+      window.print();
+    } else if (action === 'restart'){
+      restart();
+    }
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
